@@ -304,6 +304,13 @@ def print_x_share_links(target_videos):
         og_url = f"{BASE_URL}/v/{vid}/"
         watch_url = f"{BASE_URL}/{watch_clean}?v={vid}"
         post_text = f"{title}\n日本語字幕つき" if title and title != vid else "日本語字幕つき動画"
+        tags = []
+        for name in (v.get("group") or []) + (v.get("members") or []):
+            tag = re.sub(r"\W", "", str(name))
+            if tag and tag not in tags:
+                tags.append(tag)
+        if tags:
+            post_text += "\n" + " ".join(f"#{tag}" for tag in tags)
         intent_url = "https://x.com/intent/post?" + urllib.parse.urlencode(
             {"text": post_text, "url": og_url}
         )

@@ -146,8 +146,15 @@ var scale=parseFloat(lsGet('yts_scale','1'));if(!(scale>=.6&&scale<=2.6))scale=1
 
 function ytUrl(t){return 'https://www.youtube.com/watch?v='+VID+(t?'&t='+Math.floor(t)+'s':'')}
 function shareUrl(){return 'https://yt-translate-subtitles.pages.dev/v/'+encodeURIComponent(VID)+'/'}
+var shareMetadata={};
 function xIntentUrl(title){
   var text=(title&&title!==VID)?(title+'\n日本語字幕つき'):'日本語字幕つき動画';
+  var tags=[];
+  (shareMetadata.group||[]).concat(shareMetadata.members||[]).forEach(function(name){
+    var tag=String(name).replace(/[^\p{L}\p{N}_]/gu,'');
+    if(tag&&tags.indexOf(tag)===-1)tags.push(tag);
+  });
+  if(tags.length)text+='\n'+tags.map(function(tag){return '#'+tag}).join(' ');
   return 'https://x.com/intent/post?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(shareUrl());
 }
 function copyText(text){
@@ -492,8 +499,10 @@ function init(){
   fetch('subtitles/index.json').then(function(r){return r.ok?r.json():null}).then(function(j){
     var v=j&&j.videos&&j.videos.filter(function(x){return x.id===VID})[0];
     if(v){
+      shareMetadata=v;
       renderTags(v);
-      if(v.title&&v.title!==VID){setTitle(v.title);return}
+      setTitle(v.title||VID);
+      if(v.title&&v.title!==VID)return;
     }
     return fetch('https://www.youtube.com/oembed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+VID)+'&format=json')
       .then(function(r){return r.ok?r.json():null}).then(function(o){
