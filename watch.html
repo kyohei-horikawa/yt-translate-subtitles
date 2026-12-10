@@ -11,6 +11,7 @@
 <meta property="og:description" content="YouTube動画を日本語字幕つきで観られます。インストール不要です。">
 <meta property="og:url" content="https://yt-translate-subtitles.pages.dev/watch.html">
 <meta name="twitter:card" content="summary">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#111111">
 <style>
 *{box-sizing:border-box}
@@ -40,8 +41,11 @@ h1{font-size:16px;line-height:1.4;margin:0;font-weight:600;flex:1;min-width:0;ov
 .bar button[aria-pressed=true]{background:#2d5bd3;border-color:#2d5bd3}
 .bar button:active{background:#444}
 .bar .sp{flex:1}
-.notice{display:none;background:#3a2a10;border:1px solid #8a6a20;color:#ffd98a;padding:10px 12px;border-radius:8px;margin:8px 0;font-size:14px;line-height:1.5}
+.notice{display:none;background:#3a2a10;border:1px solid #8a6a20;color:#ffd98a;padding:10px 12px;border-radius:8px;margin:0 0 10px;font-size:14px;line-height:1.5}
 .notice.on{display:block}
+.notice-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.notice button,.notice a.nbtn{background:#2a2a2a;color:#eee;border:1px solid #666;border-radius:8px;padding:6px 12px;font-size:13px;font-family:inherit;text-decoration:none;cursor:pointer;min-height:36px;display:inline-flex;align-items:center}
+.notice button:hover,.notice a.nbtn:hover{border-color:#8ab4ff;color:#fff}
 .side h2{font-size:14px;margin:0 0 6px;color:#aaa;font-weight:600}
 #tr{height:min(70vh,560px);overflow-y:auto;background:#181818;border:1px solid #2c2c2c;border-radius:8px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 @media(max-width:959px){#tr{height:45vh;min-height:240px}}
@@ -73,6 +77,7 @@ body.big .bigbar{display:flex}
 
 <div class="layout">
   <main>
+    <div class="notice" id="notice" role="status"></div>
     <div class="stage-wrap" id="wrap">
       <div class="stage" id="stage">
         <div class="yt" id="yt"></div>
@@ -85,7 +90,6 @@ body.big .bigbar{display:flex}
       <button id="bigSub" type="button" aria-pressed="true">字幕</button>
       <button id="bigClose" type="button">✕ 閉じる</button>
     </div>
-    <div class="notice" id="notice"></div>
     <div class="bar" id="bar">
       <button id="subToggle" type="button" aria-pressed="true">字幕 ON</button>
       <button id="fsMinus" type="button" aria-label="文字を小さく">A−</button>
@@ -260,7 +264,8 @@ function highlight(){
   }
 }
 function seek(t){
-  if(player&&playerOk){player.seekTo(t,true);try{player.playVideo()}catch(e){}}
+  if(typeof t==='number'&&!isNaN(t)&&t>=0){lastT=t;$('ytLink').href=ytUrl(t)}
+  if(player&&playerOk){try{player.seekTo(t,true);player.playVideo()}catch(e){}}
 }
 
 /* ---------- 同期ループ ---------- */
@@ -272,37 +277,143 @@ function tick(){
   /* 字幕の遅れ補正はなし。YouTubeの getCurrentTime は約0.1秒単位 */
   var i=findCue(t);
   if(i!==curIdx){curIdx=i;showCue();highlight()}
-  lastT=t;
+  if(t>0||lastT<0)lastT=t;
 }
 setInterval(tick,120);
 
 /* ---------- プレーヤー ---------- */
-var ERR={2:'動画IDが正しくありません。',5:'この環境ではHTML5プレーヤーで再生できません。',
+var ERR={2:'動画IDが正しくありません。',5:'HTML5プレーヤーで再生エラーが発生しました。',
   100:'動画が見つかりません（削除または非公開）。',101:'この動画は投稿者により埋め込み再生が禁止されています。',
   150:'この動画は投稿者により埋め込み再生が禁止されています。',153:'埋め込み再生を開始できませんでした（リファラ情報が必要です）。'};
-function showFallback(code){
-  fallback=true;
+var err5Retries=0,err5Timer=null,hasPlayed=false,noticeMode='';
+
+function currentSec(){
+  if(player&&playerOk){
+    try{
+      var t=player.getCurrentTime();
+      if(typeof t==='number'&&!isNaN(t)&&t>0)return Math.floor(t);
+    }catch(e){}
+  }
+  return Math.floor(lastT>0?lastT:(START||0));
+}
+function clearNotice(){
+  var n=$('notice');
+  n.className='notice';
+  n.textContent='';
+  noticeMode='';
+}
+function showErr5Notice(sec){
+  noticeMode='err5';
+  setBig(false);
   var n=$('notice');
   n.className='notice on';
-  n.innerHTML='';
+  n.textContent='';
+  var p=document.createElement('div');
+  p.textContent='再生中にHTML5プレーヤーのエラー（エラー5）が発生しました。Chromeの拡張機能（広告ブロッカーや字幕拡張など）が干渉している可能性があります。';
+  var act=document.createElement('div');act.className='notice-actions';
+  var btn=document.createElement('button');btn.type='button';btn.id='reloadPlayerBtn';btn.textContent='プレーヤーを再読み込み';
+  btn.onclick=function(){
+    var s=currentSec();
+    err5Retries=0;
+    clearNotice();
+    if(window.YT&&YT.Player){createPlayer(s)}else{location.reload()}
+  };
+  var a=document.createElement('a');a.className='nbtn';a.href=ytUrl(sec);a.target='_blank';a.rel='noopener';a.textContent='YouTubeで開く';
+  act.appendChild(btn);act.appendChild(a);
+  n.appendChild(p);n.appendChild(act);
+}
+function showFallback(code){
+  clearTimeout(err5Timer);err5Timer=null;
+  fallback=true;
+  noticeMode='fatal';
+  var n=$('notice');
+  n.className='notice on';
+  n.textContent='';
   n.appendChild(document.createTextNode((ERR[code]||'動画を読み込めませんでした。')+'このページでは再生できないため、YouTubeで開いてください。下の字幕テキストの時刻をタップするとYouTubeのその位置が開きます。'));
-  $('yt').style.display='none';
+  var ytEl=$('yt');if(ytEl)ytEl.style.display='none';
   stage.style.display='none';
   ['subToggle','fsMinus','fsPlus','bigBtn','fsBtn'].forEach(function(id){$(id).style.display='none'});
   $('trHead').textContent='字幕テキスト（時刻をタップするとYouTubeで開きます）';
   setBig(false);
 }
-window.onYouTubeIframeAPIReady=function(){
+function handlePlayerError(code){
+  if(code===5){
+    var sec=currentSec();
+    $('ytLink').href=ytUrl(sec);
+    if(err5Retries<1){
+      err5Retries++;
+      clearTimeout(err5Timer);
+      var recovered=false;
+      if(player&&typeof player.loadVideoById==='function'){
+        try{
+          player.loadVideoById({videoId:VID,startSeconds:sec});
+          recovered=true;
+        }catch(e){}
+      }
+      if(!recovered&&window.YT&&YT.Player){createPlayer(sec)}
+      err5Timer=setTimeout(function(){
+        var st=-1;
+        try{st=player&&player.getPlayerState?player.getPlayerState():-1}catch(e){}
+        if(st!==1&&st!==2&&st!==3){showErr5Notice(currentSec())}
+      },4500);
+      return;
+    }
+    clearTimeout(err5Timer);err5Timer=null;
+    showErr5Notice(sec);
+    return;
+  }
+  showFallback(code);
+}
+function patchIframe(ifr){
+  if(!ifr)return;
+  try{
+    ifr.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+    ifr.setAttribute('allow','accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+  }catch(e){}
+}
+function createPlayer(startSec){
+  clearTimeout(err5Timer);err5Timer=null;
+  playerOk=false;
+  fallback=false;
+  stage.style.display='';
+  if(player){try{player.destroy()}catch(e){}}
+  player=null;
+  var ytEl=$('yt');
+  if(!ytEl){
+    ytEl=document.createElement('div');ytEl.className='yt';ytEl.id='yt';
+    stage.insertBefore(ytEl,$('overlay'));
+  }else{
+    ytEl.className='yt';
+    ytEl.style.display='';
+  }
+  var pv={playsinline:1,rel:0,fs:0,iv_load_policy:3,cc_load_policy:0,enablejsapi:1};
+  if(startSec>0)pv.start=Math.floor(startSec);
+  if(location.origin&&location.origin!=='null')pv.origin=location.origin;
   player=new YT.Player('yt',{
     videoId:VID,
-    playerVars:{playsinline:1,rel:0,fs:0,iv_load_policy:3,cc_load_policy:0,modestbranding:1,start:START||0,origin:location.origin},
+    playerVars:pv,
     events:{
-      onReady:function(){playerOk=true;applyFont()},
-      onError:function(e){showFallback(e.data)},
-      onStateChange:function(){tick()}
+      onReady:function(ev){
+        playerOk=true;
+        patchIframe(ev.target.getIframe&&ev.target.getIframe());
+        applyFont();
+      },
+      onError:function(ev){handlePlayerError(ev&&ev.data)},
+      onStateChange:function(ev){
+        var st=ev&&ev.data;
+        if(st===1){
+          hasPlayed=true;
+          err5Retries=0;
+          clearTimeout(err5Timer);err5Timer=null;
+          if(noticeMode==='err5')clearNotice();
+        }
+        tick();
+      }
     }
   });
-};
+  patchIframe(stage.querySelector('iframe'));
+}
+window.onYouTubeIframeAPIReady=function(){createPlayer(START||0)};
 
 /* ---------- 起動 ---------- */
 function setTitle(t){$('title').textContent=t;document.title=t+' | 日本語字幕ビューア'}

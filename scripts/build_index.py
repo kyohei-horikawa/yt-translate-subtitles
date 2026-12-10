@@ -8,7 +8,7 @@ YouTube動画ID（11文字）以外のフォルダは無視する。
 タグ:
 - channel: YouTube oEmbed の author_name
 - group / members: scripts/tags_dict.json の別名辞書を使い、タイトル・チャンネル名・概要欄
-  （scripts/meta_cache.json にキャッシュ）に根拠がある場合だけ付与する（表示は日本語名で統一）。
+  （scripts/meta_cache.json にキャッシュ）に根拠がある場合だけ付与する（メンバーはハングル・フルネームで統一）。
 - subtitles/tags_override.json に書いた内容が自動判定より最優先。
 
 使い方:
@@ -172,14 +172,16 @@ def clean_description(desc):
 
 
 def _canonical_map(entries):
-    """手動上書き用: 名前・韓国語名・別名 -> 日本語正規名のマップ。"""
+    """手動上書き用: 正規名・別名(ko/ja/aliases) -> 正規名のマップ。"""
     mp = {}
     for e in entries:
         name = e["name"]
         mp[name] = name
         mp[name.lower()] = name
-        if e.get("ko"):
-            mp[e["ko"]] = name
+        for key in ("ko", "ja"):
+            if e.get(key):
+                mp[e[key]] = name
+                mp[e[key].lower()] = name
         for al in e.get("aliases", []):
             mp[al] = name
             mp[al.lower()] = name

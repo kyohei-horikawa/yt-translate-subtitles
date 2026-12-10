@@ -1,5 +1,5 @@
 {
-  "_comment": "タグ推定用の別名辞書。表示・出力は日本語名(name)で統一します。groups: グループ名と別名。members: 日本語表示名(name)、韓国語名(ko)、所属グループ(group)、別名(aliases)。channel_group: チャンネル名そのものがグループの公式チャンネルである場合の対応。ignore_phrases: メンバー名と紛らわしい一般語（先に除去してから照合）。description_channels_excluded: 説明文を照合に使わないチャンネル。",
+  "_comment": "タグ推定用の別名辞書。メンバーの表示・出力はハングル・フルネーム(name)で統一します。groups: グループ名と別名。members: ハングル・フルネーム(name)、日本語別名(ja)、所属グループ(group)、判定用別名(aliases)。channel_group: チャンネル名そのものがグループの公式チャンネルである場合の対応。ignore_phrases: メンバー名と紛らわしい一般語（先に除去してから照合）。description_channels_excluded: 説明文を照合に使わないチャンネル。",
   "groups": [
     {
       "name": "fromis_9",
@@ -48,8 +48,8 @@
   },
   "members": [
     {
-      "name": "ハヨン",
-      "ko": "송하영",
+      "name": "송하영",
+      "ja": "ハヨン",
       "group": "fromis_9",
       "aliases": [
         "송하영",
@@ -64,8 +64,8 @@
       ]
     },
     {
-      "name": "ジウォン",
-      "ko": "박지원",
+      "name": "박지원",
+      "ja": "ジウォン",
       "group": "fromis_9",
       "aliases": [
         "박지원",
@@ -81,8 +81,8 @@
       ]
     },
     {
-      "name": "チェヨン",
-      "ko": "이채영",
+      "name": "이채영",
+      "ja": "チェヨン",
       "group": "fromis_9",
       "aliases": [
         "이채영",
@@ -97,8 +97,8 @@
       ]
     },
     {
-      "name": "ナギョン",
-      "ko": "이나경",
+      "name": "이나경",
+      "ja": "ナギョン",
       "group": "fromis_9",
       "aliases": [
         "이나경",
@@ -114,8 +114,8 @@
       ]
     },
     {
-      "name": "ジホン",
-      "ko": "백지헌",
+      "name": "백지헌",
+      "ja": "ジホン",
       "group": "fromis_9",
       "aliases": [
         "백지헌",
@@ -128,8 +128,8 @@
       ]
     },
     {
-      "name": "セロム",
-      "ko": "이새롬",
+      "name": "이새롬",
+      "ja": "セロム",
       "group": "fromis_9",
       "aliases": [
         "이새롬",
@@ -142,8 +142,8 @@
       ]
     },
     {
-      "name": "ジソン",
-      "ko": "노지선",
+      "name": "노지선",
+      "ja": "ジソン",
       "group": "fromis_9",
       "aliases": [
         "노지선",
@@ -156,8 +156,8 @@
       ]
     },
     {
-      "name": "ソヨン",
-      "ko": "이서연",
+      "name": "이서연",
+      "ja": "ソヨン",
       "group": "fromis_9",
       "aliases": [
         "이서연",
@@ -168,8 +168,22 @@
       ]
     },
     {
-      "name": "ジョンハヨン",
-      "ko": "정하연",
+      "name": "장규리",
+      "ja": "ギュリ",
+      "group": "fromis_9",
+      "aliases": [
+        "장규리",
+        "규리",
+        "Jang Gyuri",
+        "Gyuri",
+        "チャン・ギュリ",
+        "チャンギュリ",
+        "ギュリ"
+      ]
+    },
+    {
+      "name": "정하연",
+      "ja": "ジョンハヨン",
       "group": "tripleS",
       "aliases": [
         "정하연",
@@ -183,8 +197,8 @@
       ]
     },
     {
-      "name": "ジュビン",
-      "ko": "주빈",
+      "name": "주빈",
+      "ja": "ジュビン",
       "group": "tripleS",
       "aliases": [
         "주빈",
@@ -193,8 +207,8 @@
       ]
     },
     {
-      "name": "ミヨン",
-      "ko": "조미연",
+      "name": "조미연",
+      "ja": "ミヨン",
       "group": "(G)I-DLE",
       "aliases": [
         "조미연",
@@ -205,14 +219,16 @@
       ]
     },
     {
-      "name": "ウヨン",
-      "ko": "우영",
+      "name": "정우영",
+      "ja": "ウヨン",
       "group": "ATEEZ",
       "aliases": [
+        "정우영",
         "에이티즈 우영",
         "ATEEZ WOOYOUNG",
-        "정우영",
-        "ATEEZ ウヨン"
+        "ATEEZ ウヨン",
+        "チョン・ウヨン",
+        "チョンウヨン"
       ]
     }
   ],

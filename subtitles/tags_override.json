@@ -1,15 +1,15 @@
 {
-  "_comment": "動画IDごとの手動タグ上書き（自動判定より優先）。例: \"動画ID\": {\"group\": [\"fromis_9\"], \"members\": [\"ハヨン\"]}",
+  "_comment": "動画IDごとの手動タグ上書き（自動判定より優先）。メンバーはハングル・フルネームで指定します。例: \"動画ID\": {\"group\": [\"fromis_9\"], \"members\": [\"송하영\"]}",
   "YjWO7XnQGaM": {
     "group": ["fromis_9"],
-    "members": ["ハヨン", "ジウォン", "ジホン"]
+    "members": ["송하영", "박지원", "백지헌"]
   },
   "u8RHKEpmYJw": {
     "group": ["fromis_9"],
-    "members": ["ハヨン"]
+    "members": ["송하영"]
   },
   "Iu-JvMXm3WM": {
     "group": ["tripleS"],
-    "members": ["ジョンハヨン", "ジュビン"]
+    "members": ["정하연", "주빈"]
   }
 }
