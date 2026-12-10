@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chrome拡張機能の使い方 | 日本語字幕ビューア</title>
+<meta name="description" content="PCのChromeでYouTube本家ページに日本語字幕を重ねて表示する拡張機能（yt-translate overlay）の導入方法と使い方を案内します。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="日本語字幕ビューア">
+<meta property="og:title" content="Chrome拡張機能の使い方 | 日本語字幕ビューア">
+<meta property="og:description" content="PCのChromeでYouTube本家ページに日本語字幕を重ねて表示する拡張機能の導入手順と操作ガイド。">
+<meta property="og:url" content="https://yt-translate-subtitles.pages.dev/extension.html">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#111;color:#eee;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",Meiryo,sans-serif;-webkit-text-size-adjust:100%;line-height:1.65}
+a{color:#8ab4ff}
+.top{max-width:960px;margin:0 auto;padding:12px 16px 4px;display:flex;align-items:center;gap:12px}
+.top a.home{text-decoration:none;font-size:14px;white-space:nowrap}
+.top a.home:hover{text-decoration:underline}
+.wrap{max-width:960px;margin:0 auto;padding:8px 16px 36px}
+.hero{background:#181818;border:1px solid #2c2c2c;border-radius:12px;padding:20px;margin-bottom:20px}
+.hero h1{margin:0 0 8px;font-size:22px;line-height:1.35}
+.hero p{margin:0 0 14px;color:#bbb;font-size:14px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;background:#2d5bd3;border:1px solid #4f7af0;color:#fff;text-decoration:none;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;min-height:42px}
+.btn-primary:hover{background:#3a68e0}
+.btn-sub{display:inline-flex;align-items:center;gap:6px;background:#242424;border:1px solid #444;color:#eee;text-decoration:none;border-radius:8px;padding:9px 14px;font-size:13px;font-family:inherit;cursor:pointer;min-height:40px}
+.btn-sub:hover{border-color:#8ab4ff;color:#fff}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:#1c253d;border:1px solid #314373;color:#b8ceff;vertical-align:middle}
+.meta-note{margin-top:10px;font-size:12px;color:#888}
+section{margin-top:26px}
+h2{font-size:18px;margin:0 0 12px;padding-bottom:6px;border-bottom:1px solid #282828}
+h3{font-size:15px;margin:0 0 6px;color:#fff}
+.compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.card{background:#1b1b1b;border:1px solid #2b2b2b;border-radius:10px;padding:16px}
+.card.accent{border-color:#314373;background:#161b29}
+.card .tag-pill{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;margin-bottom:8px}
+.tag-web{background:#192e25;border:1px solid #2b5442;color:#b2e8ce}
+.tag-ext{background:#1c253d;border:1px solid #314373;color:#b8ceff}
+.card ul{margin:8px 0 0;padding-left:18px;color:#ccc;font-size:13.5px}
+.card li{margin:5px 0}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.step{background:#181818;border:1px solid #2b2b2b;border-radius:10px;padding:14px 16px;display:flex;gap:14px;align-items:flex-start}
+.step-num{flex:none;width:28px;height:28px;border-radius:50%;background:#2d5bd3;color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.step-body{flex:1;min-width:0}
+.step-body p{margin:4px 0 0;color:#ccc;font-size:14px}
+.copy-row{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+code{background:#242424;border:1px solid #383838;color:#dbe6ff;padding:2px 6px;border-radius:5px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;word-break:break-all}
+.copy-code{padding:7px 11px;font-size:13.5px;user-select:all}
+.copy-btn{background:#2a2a2a;color:#eee;border:1px solid #555;border-radius:8px;padding:7px 12px;font-size:13px;font-family:inherit;cursor:pointer;min-height:36px}
+.copy-btn:hover{border-color:#8ab4ff;color:#fff}
+.copy-btn.copied{background:#192e25;border-color:#3b966c;color:#b2e8ce}
+.notice{background:#3a2a10;border:1px solid #8a6a20;color:#ffd98a;padding:11px 14px;border-radius:8px;margin-top:12px;font-size:13px;line-height:1.6}
+.flow{background:#181818;border:1px solid #2b2b2b;border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.flow ol{margin:8px 0 0;padding-left:20px;color:#ccc;font-size:14px}
+.flow li{margin:6px 0}
+.ctrl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.ctrl{background:#181818;border:1px solid #2a2a2a;border-radius:9px;padding:12px 14px}
+.ctrl-name{font-weight:600;font-size:14px;color:#fff;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #8ab4ff;outline-offset:3px}
+.ctrl-range{font-size:11px;color:#9ab8ff;background:#1c253d;border:1px solid #314373;padding:1px 7px;border-radius:999px;font-weight:500;white-space:nowrap}
+.ctrl p{margin:0;color:#bbb;font-size:13px}
+.faq{display:flex;flex-direction:column;gap:8px}
+details{background:#181818;border:1px solid #2b2b2b;border-radius:9px;padding:11px 14px}
+summary{cursor:pointer;font-weight:600;font-size:14px;color:#eee;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";color:#8ab4ff;font-weight:700;flex:none}
+details[open] summary::after{content:"－"}
+details .ans{margin-top:9px;padding-top:9px;border-top:1px solid #262626;color:#ccc;font-size:13.5px}
+details .ans p{margin:0 0 8px}
+details .ans p:last-child{margin-bottom:0}
+details .ans ul{margin:4px 0 0;padding-left:18px}
+details .ans li{margin:4px 0}
+footer{max-width:960px;margin:0 auto;padding:16px 16px 32px;border-top:1px solid #242424;color:#888;font-size:12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+@media(max-width:600px){
+  .hero{padding:16px}
+  .hero h1{font-size:19px}
+  .step{padding:12px;gap:10px}
+}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="ナビゲーション">
+  <a class="home" href="./">← 動画一覧へ戻る</a>
+</nav>
+
+<main class="wrap">
+  <header class="hero">
+    <h1>Chrome拡張機能の使い方 <span class="badge">yt-translate overlay v0.2.0</span></h1>
+    <p>PCの Google Chrome（または Chromium 系ブラウザ）で、<strong>YouTube 本家ページ（youtube.com/watch）のプレーヤー上に直接日本語字幕を重ねて表示</strong>できる拡張機能です。YouTube 標準のフルスクリーン表示や埋め込み禁止動画の視聴、字幕タイミングの微調整に対応しています。</p>
+    <div class="hero-actions">
+      <a class="btn-primary" href="yt-translate-extension.zip" download="yt-translate-extension.zip">拡張機能 ZIP をダウンロード</a>
+      <a class="btn-sub" href="#install">インストール手順を見る</a>
+      <a class="btn-sub" href="#usage">操作方法を見る</a>
+    </div>
+    <div class="meta-note">対象環境：PC版 Google Chrome（Manifest V3） ／ 字幕配布元URL（<code>https://yt-translate-subtitles.pages.dev/subtitles</code>）設定済み</div>
+  </header>
+
+  <section id="compare">
+    <h2>Web版ビューアとChrome拡張機能の使い分け</h2>
+    <div class="compare">
+      <div class="card">
+        <span class="tag-pill tag-web">インストール不要・スマホ対応</span>
+        <h3>Web版ビューア（このサイト）</h3>
+        <ul>
+          <li>リンクを開くだけで視聴でき、事前設定が不要</li>
+          <li>スマホ（iPhone / Android）・タブレット・PC で利用可能</li>
+          <li>横の字幕テキスト一覧をクリックして見たい場面へすぐジャンプできる</li>
+          <li>※ 投稿者が埋め込み再生を禁止している動画は再生不可</li>
+          <li>※ iPhone では YouTube 標準の全画面ではなく「大きく表示」ボタンを使用</li>
+        </ul>
+      </div>
+      <div class="card accent">
+        <span class="tag-pill tag-ext">PC向け・高機能</span>
+        <h3>Chrome拡張機能（yt-translate overlay）</h3>
+        <ul>
+          <li><strong>YouTube 本家ページ</strong>上でそのまま日本語字幕をオーバーレイ表示</li>
+          <li><strong>YouTube 標準のフルスクリーン・シアターモード</strong>でも字幕が消えずに視聴可能</li>
+          <li><strong>埋め込み再生が禁止された動画</strong>でも、YouTube 本家ページで字幕を重ねて観られる</li>
+          <li><strong>タイミング微調整（-5.0s〜+5.0s）</strong>・文字サイズ・表示幅・上下位置・背景帯を細かく調整可能</li>
+          <li>手元のローカル字幕ファイル（<code>.srt</code> / <code>.vtt</code>）の読み込みにも対応</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>インストール手順（初回のみ・約1分）</h2>
+    <ol class="steps">
+      <li class="step">
+        <div class="step-num" aria-hidden="true">1</div>
+        <div class="step-body">
+          <h3>ZIP ファイルをダウンロードして解凍（展開）する</h3>
+          <p>下のボタンから <code>yt-translate-extension.zip</code> をダウンロードし、解凍してフォルダを取り出します。解凍したフォルダは拡張機能を使っている間も参照されるため、削除しない場所（例：ドキュメントフォルダ内など）に置いておいてください。</p>
+          <div class="copy-row">
+            <a class="btn-primary" href="yt-translate-extension.zip" download="yt-translate-extension.zip">yt-translate-extension.zip をダウンロード</a>
+          </div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num" aria-hidden="true">2</div>
+        <div class="step-body">
+          <h3>Chrome で <code>chrome://extensions</code> を開く</h3>
+          <p>Chrome のセキュリティ仕様上、Webページ上のリンクから拡張機能ページを直接開くことはできません。下のボタンで URL をコピーし、Chrome のアドレスバーに貼り付けて Enter キーを押してください。</p>
+          <div class="copy-row">
+            <code class="copy-code" id="extUrlText">chrome://extensions</code>
+            <button type="button" class="copy-btn" data-copy-target="extUrlText" id="copyExtUrlBtn">URLをコピー</button>
+          </div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num" aria-hidden="true">3</div>
+        <div class="step-body">
+          <h3>右上の「デベロッパーモード」を ON にする</h3>
+          <p>開いた拡張機能管理ページの右上にある「デベロッパーモード」のスイッチをクリックして有効にします。</p>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-num" aria-hidden="true">4</div>
+        <div class="step-body">
+          <h3>「パッケージ化されていない拡張機能を読み込む」でフォルダを選択する</h3>
+          <p>左上に現れる「パッケージ化されていない拡張機能を読み込む」ボタンを押し、手順1で解凍したフォルダ（中に <code>manifest.json</code> が入っているフォルダ）を選択します。</p>
+          <p>導入後、Chrome 右上のパズルアイコン（拡張機能）から <strong>yt-translate overlay</strong> をピン留めしておくと、視聴時にすぐ呼び出せます。</p>
+        </div>
+      </li>
+    </ol>
+    <div class="notice">
+      導入直後にすでに開いていた YouTube タブがある場合は、その YouTube タブを一度リロード（再読み込み）してから使ってください。
+    </div>
+  </section>
+
+  <section id="usage">
+    <h2>使い方と各操作の説明</h2>
+    <div class="flow">
+      <h3>公開字幕を表示する手順</h3>
+      <ol>
+        <li>PC の Chrome で、字幕が公開されている YouTube 動画ページ（<code>https://www.youtube.com/watch?v=...</code>）を開きます。</li>
+        <li>ツールバーの <strong>yt-translate overlay</strong> アイコンをクリックしてポップアップを開きます。</li>
+        <li>「字幕URL」に <code>https://yt-translate-subtitles.pages.dev/subtitles</code> が入っていることを確認し、<strong>「この動画の字幕を取得」</strong>をクリックします。</li>
+        <li>読み込みに成功すると、動画プレーヤー上に日本語字幕が表示されます。読み込んだ字幕はブラウザ内に動画IDごとに保存されるため、次回同じ動画を開いたときは自動で表示されます。</li>
+        <li>ポップアップの<strong>「自動取得」</strong>にチェックを入れておくと、字幕が未読込の動画でポップアップを開いたときに自動で取得を試みます。初期状態は OFF です。動画を開くだけでは未保存の字幕は取得されません。</li>
+      </ol>
+      <div class="copy-row">
+        <code class="copy-code" id="subBaseText">https://yt-translate-subtitles.pages.dev/subtitles</code>
+        <button type="button" class="copy-btn" data-copy-target="subBaseText" id="copySubBaseBtn">字幕URLをコピー</button>
+      </div>
+    </div>
+
+    <h3>ポップアップ内の操作一覧</h3>
+    <div class="ctrl-grid">
+      <div class="ctrl">
+        <div class="ctrl-name">字幕URL / この動画の字幕を取得</div>
+        <p>開いている YouTube 動画の ID に対応する公開字幕（<code>audio_ja.srt</code> など）を字幕URLから取得して表示します。</p>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-name">自動取得 <span class="ctrl-range">チェックボックス</span></div>
+        <p>ON にしておくと、字幕が未保存の YouTube 動画ページでポップアップを開いた瞬間に自動で字幕取得を実行します。</p>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-name">ローカル字幕ファイル読込 <span class="ctrl-range">.srt / .vtt</span></div>
+        <p>破線枠に手元の <code>.srt</code> または <code>.vtt</code> ファイルをドラッグ＆ドロップ（またはクリック選択）して読み込めます。ファイル名に別の動画IDが含まれる場合は確認ダイアログが出ます。</p>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-name">字幕を表示 / 背景帯 <span class="ctrl-range">ON / OFF</span></div>
+        <p>オーバーレイ字幕全体の表示・非表示と、文字の後ろの黒い背景帯の ON / OFF を切り替えられます（字幕が ON のとき背景帯を切り替え可能）。</p>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-name">文字サイズ <span class="ctrl-range">0.60x 〜 1.80x</span></div>
+        <p>0.05 倍刻みで文字の大きさを調整します。プレーヤー幅に合わせて自動スケーリングされるため、通常表示でもフルスクリーンでも読みやすいサイズになります。</p>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-name">表示幅 <span class="ctrl-range">25% 〜 96%</span></div>
+        <p>字幕テキストが折り返される横幅を動画幅に対する割合で調整します（既定値 90%）。</p>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-name">上下位置 <span class="ctrl-range">4% 〜 30%</span></div>
+        <p>動画下端からの高さを調整します（既定値 12%）。YouTube の再生コントロールバーが表示されている間は、バーと重ならないよう自動でさらに +5% 持ち上がります。</p>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-name">タイミング <span class="ctrl-range">-5.0s 〜 +5.0s</span></div>
+        <p>0.1 秒刻みで字幕の表示タイミングを補正します。字幕が少し遅れて出るときは <strong>＋方向</strong>（早く表示）、早すぎるときは <strong>−方向</strong>（遅く表示）へ動かしてください。</p>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-name">この動画の字幕を削除</div>
+        <p>現在開いている動画IDについてブラウザに保存されている字幕データを消去します。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>トラブルシューティング・よくある質問</h2>
+    <div class="faq">
+      <details open>
+        <summary>字幕が表示されない／別の動画へ移動した後に表示されない</summary>
+        <div class="ans">
+          <ul>
+            <li>まず YouTube の動画ページを<strong>リロード（再読み込み）</strong>し、拡張機能ポップアップから「この動画の字幕を取得」を押してください。</li>
+            <li>拡張機能をインストール・更新した直後は、すでに開いていたタブでは有効化されないためタブのリロードが必要です。</li>
+            <li>ポップアップの「字幕を表示」にチェックが入っているか、対象の動画がこのサイトの<a href="./">動画一覧</a>に掲載されているかを確認してください。</li>
+            <li>対応しているのは通常の YouTube 動画ページ（<code>https://www.youtube.com/watch?v=...</code>）です。YouTube ショート（<code>/shorts/...</code>）や外部サイトの埋め込みプレーヤーには対応していません。</li>
+          </ul>
+        </div>
+      </details>
+      <details>
+        <summary>YouTube 上で字幕が二重に表示される</summary>
+        <div class="ans">
+          <p>YouTube 標準の字幕機能（CC / 自動翻訳など）が同時に ON になっていると、本拡張機能の字幕と重なって二重に表示されます。</p>
+          <p>YouTube プレーヤー右下の「字幕」ボタンをクリックするか、キーボードの <code>C</code> キーを押して YouTube 標準字幕を OFF にしてください。</p>
+        </div>
+      </details>
+      <details>
+        <summary>Web版ビューアで観るときに二重表示や再生エラー（エラー5）が出る</summary>
+        <div class="ans">
+          <p>本拡張機能（yt-translate overlay）自体は <code>youtube.com/watch</code> のみで動作するため Web版ビューアの埋め込みプレーヤーには注入されませんが、広告ブロッカーや他の字幕系・YouTube改変系の Chrome 拡張機能が埋め込みプレーヤーに干渉し、HTML5 再生エラー（エラー5）や字幕の二重表示を引き起こすことがあります。</p>
+          <ul>
+            <li>Web版ビューアで観たい場合：<code>yt-translate-subtitles.pages.dev</code> に対して干渉している拡張機能を一時停止するか、シークレットウィンドウでお試しください。</li>
+            <li>PCの Chrome で観る場合：視聴ページの「YouTubeで開く」から本家ページへ移動し、本拡張機能で字幕を表示してください。埋め込み制限は回避できますが、YouTube 本家でも再生できない場合は通信環境や他の拡張機能の影響を確認してください。</li>
+          </ul>
+        </div>
+      </details>
+      <details>
+        <summary>フォルダ読み込み時に「マニフェスト ファイルが見つからないか、読み取れません」と出る</summary>
+        <div class="ans">
+          <p>解凍ソフトによっては、フォルダの中に同名のフォルダが作られる（二重フォルダになる）ことがあります。中を開いて <code>manifest.json</code> が直接入っているフォルダを選択してください。</p>
+        </div>
+      </details>
+      <details>
+        <summary>以前導入した旧バージョンから新しい配布先へ切り替えたい</summary>
+        <div class="ans">
+          <p>このページから最新の <code>yt-translate-extension.zip</code> をダウンロード・解凍し、旧フォルダを差し替えて <code>chrome://extensions</code> の更新ボタン（↻）を押すか、旧拡張機能を削除して読み込み直してください。</p>
+          <p>（権限設定の更新を含むため ZIP の再導入を推奨しますが、一時的にはポップアップの字幕URL欄を <code>https://yt-translate-subtitles.pages.dev/subtitles</code> に書き換えて利用することもできます。）</p>
+        </div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>字幕は有志（個人）による非公式の日本語訳で、誤りを含む場合があります。</span>
+  <a href="./">← 動画一覧へ戻る</a>
+</footer>
+
+<script>
+(function(){
+'use strict';
+function copyText(text){
+  if(navigator.clipboard&&window.isSecureContext){
+    return navigator.clipboard.writeText(text);
+  }
+  return new Promise(function(resolve,reject){
+    try{
+      var ta=document.createElement('textarea');
+      ta.value=text;
+      ta.setAttribute('readonly','');
+      ta.style.position='fixed';
+      ta.style.top='-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok=document.execCommand('copy');
+      document.body.removeChild(ta);
+      if(ok)resolve();else reject(new Error('copy failed'));
+    }catch(e){reject(e)}
+  });
+}
+
+var timers=new WeakMap();
+document.querySelectorAll('[data-copy-target]').forEach(function(btn){
+  var defaultLabel=btn.textContent;
+  btn.addEventListener('click',function(){
+    var target=document.getElementById(btn.getAttribute('data-copy-target'));
+    if(!target)return;
+    var text=target.textContent.trim();
+    copyText(text).then(function(){
+      btn.textContent='コピーしました';
+      btn.classList.add('copied');
+      clearTimeout(timers.get(btn));
+      timers.set(btn,setTimeout(function(){
+        btn.textContent=defaultLabel;
+        btn.classList.remove('copied');
+      },2000));
+    }).catch(function(){
+      btn.textContent='手動でコピーしてください';
+      clearTimeout(timers.get(btn));
+      timers.set(btn,setTimeout(function(){btn.textContent=defaultLabel},2500));
+    });
+  });
+});
+})();
+</script>
+</body>
+</html>

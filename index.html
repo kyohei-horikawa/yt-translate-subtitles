@@ -12,12 +12,16 @@
 <meta property="og:url" content="https://yt-translate-subtitles.pages.dev/">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#111111">
+<link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#111;color:#eee;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",Meiryo,sans-serif;-webkit-text-size-adjust:100%}
 a{color:inherit;text-decoration:none}
 header{max-width:1200px;margin:0 auto;padding:18px 14px 8px}
-h1{font-size:20px;margin:0 0 6px}
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 6px}
+h1{font-size:20px;margin:0}
+.ext-link{display:inline-flex;align-items:center;gap:6px;background:#1c253d;border:1px solid #314373;color:#dbe6ff;border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.ext-link:hover{background:#253357;border-color:#5a7be0;color:#fff}
 header p{margin:0 0 12px;color:#aaa;font-size:13px;line-height:1.6}
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 input[type=search]{flex:1;min-width:200px;background:#1e1e1e;border:1px solid #444;color:#eee;border-radius:8px;padding:10px 12px;font-size:16px;font-family:inherit}
@@ -61,7 +65,10 @@ footer{max-width:1200px;margin:0 auto;padding:0 14px 30px;color:#777;font-size:1
 </head>
 <body>
 <header>
-  <h1>日本語字幕ビューア</h1>
+  <div class="head-row">
+    <h1>日本語字幕ビューア</h1>
+    <a class="ext-link" href="extension.html">Chrome拡張機能の使い方</a>
+  </div>
   <p>動画を選ぶと、YouTubeのプレーヤーに日本語字幕が重なって表示されます。インストール不要で、スマホのブラウザでも観られます。</p>
   <div class="tools">
     <input type="search" id="q" placeholder="タイトルで絞り込み" aria-label="タイトルで絞り込み">

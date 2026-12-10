@@ -12,10 +12,12 @@ YouTube動画ID（11文字）以外のフォルダは無視する。
 - subtitles/tags_override.json に書いた内容が自動判定より最優先。
 
 使い方:
-  python3 scripts/build_index.py                # 新規分だけタイトル・チャンネル・概要欄を取得
+  python3 scripts/build_index.py                # 新規分だけタイトル・チャンネル・概要欄を取得し、新規分のX投稿用リンクを出力
   python3 scripts/build_index.py --offline      # ネットワークなし（キャッシュのみ）
   python3 scripts/build_index.py --refresh-meta # チャンネル名・概要欄を全件取り直す
+  python3 scripts/build_index.py <ID> [<ID>...] # 指定した動画IDのX投稿用リンクを出力（--share <ID> も可）
 """
+import argparse
 import html
 import json
 import re
@@ -287,9 +289,56 @@ def sync_static_og(path, og_url):
         path.write_text(dst, encoding="utf-8")
 
 
+def _clean_watch_path():
+    return WATCH_PATH[:-5] if WATCH_PATH.endswith(".html") else WATCH_PATH
+
+
+def print_x_share_links(target_videos):
+    if not target_videos or not BASE_URL:
+        return
+    watch_clean = _clean_watch_path()
+    print(f"\n=== X投稿用リンク ({len(target_videos)}件) ===")
+    for v in target_videos:
+        vid = v["id"]
+        title = v["title"]
+        og_url = f"{BASE_URL}/v/{vid}/"
+        watch_url = f"{BASE_URL}/{watch_clean}?v={vid}"
+        post_text = f"{title}\n日本語字幕つき" if title and title != vid else "日本語字幕つき動画"
+        intent_url = "https://x.com/intent/post?" + urllib.parse.urlencode(
+            {"text": post_text, "url": og_url}
+        )
+        print(f"[{vid}] {title}")
+        print(f"  X共有URL (OGP): {og_url}")
+        print(f"  視聴URL:        {watch_url}")
+        print(f"  X投稿リンク:    {intent_url}")
+
+
+def parse_args(argv):
+    p = argparse.ArgumentParser(
+        description="subtitles/*/audio_ja.srt から index.json と共有ページ v/<id>/ を生成し、新規・指定動画のX投稿用リンクを出力する。"
+    )
+    p.add_argument("--offline", action="store_true", help="ネットワークアクセスせずキャッシュのみ使う")
+    p.add_argument("--refresh-meta", action="store_true", help="チャンネル名・概要欄を全件取り直す")
+    p.add_argument(
+        "--share",
+        action="append",
+        default=[],
+        metavar="VIDEO_ID",
+        help="X投稿用リンクを出力する動画ID（複数回指定・カンマ区切り可）",
+    )
+    p.add_argument(
+        "video_ids",
+        nargs="*",
+        metavar="VIDEO_ID",
+        help="X投稿用リンクを出力する動画ID（位置引数でも指定可）",
+    )
+    return p.parse_args(argv)
+
+
 def main():
-    offline = "--offline" in sys.argv
-    refresh = "--refresh-meta" in sys.argv
+    args = parse_args(sys.argv[1:])
+    offline = args.offline
+    refresh = args.refresh_meta
     old = {}
     if INDEX.exists():
         try:
@@ -375,8 +424,32 @@ def main():
 
     sync_static_og(ROOT / "index.html", f"{BASE_URL}/")
     sync_static_og(ROOT / "watch.html", f"{BASE_URL}/{WATCH_PATH}")
+    sync_static_og(ROOT / "extension.html", f"{BASE_URL}/extension.html")
 
     print(f"{len(videos)} videos -> {INDEX.relative_to(ROOT)}")
+
+    by_id = {v["id"]: v for v in videos}
+    share_ids = []
+    seen = set()
+    for v in videos:
+        if v["id"] not in old and v["id"] not in seen:
+            share_ids.append(v["id"])
+            seen.add(v["id"])
+    raw_req = []
+    for item in list(args.share) + list(args.video_ids):
+        for tok in item.split(","):
+            tok = tok.strip()
+            if tok:
+                raw_req.append(tok)
+    for vid in raw_req:
+        if vid not in by_id:
+            print(f"warn: 指定された動画IDが見つかりません: {vid}", file=sys.stderr)
+            continue
+        if vid not in seen:
+            share_ids.append(vid)
+            seen.add(vid)
+    if share_ids:
+        print_x_share_links([by_id[vid] for vid in share_ids])
 
 
 if __name__ == "__main__":
