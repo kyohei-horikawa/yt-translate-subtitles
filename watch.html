@@ -3,22 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>日本語字幕で観る | yt-translate subtitles</title>
-<meta name="description" content="fromis_9関連のYouTube動画を、日本語字幕つきでインストール不要で観られるページ。">
+<title>日本語字幕ビューア</title>
+<meta name="description" content="YouTube動画を、日本語字幕つきでインストール不要で観られるページ。">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="yt-translate subtitles">
-<meta property="og:title" content="日本語字幕で観る | yt-translate subtitles">
-<meta property="og:description" content="YouTube動画を日本語字幕つきで観られます。拡張機能は不要です。">
-<meta property="og:url" content="https://kyohei-horikawa.github.io/yt-translate-subtitles/">
+<meta property="og:site_name" content="日本語字幕ビューア">
+<meta property="og:title" content="日本語字幕ビューア">
+<meta property="og:description" content="YouTube動画を日本語字幕つきで観られます。インストール不要です。">
+<meta property="og:url" content="https://yt-translate-subtitles.pages.dev/watch.html">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#111111">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;background:#111;color:#eee;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",Meiryo,sans-serif;-webkit-text-size-adjust:100%}
 a{color:#8ab4ff}
-.top{display:flex;gap:12px;align-items:center;padding:10px 14px;max-width:1280px;margin:0 auto}
+.top{display:flex;gap:12px;align-items:center;padding:10px 14px 6px;max-width:1280px;margin:0 auto}
 .top a.home{white-space:nowrap;text-decoration:none;font-size:14px}
 h1{font-size:16px;line-height:1.4;margin:0;font-weight:600;flex:1;min-width:0;overflow-wrap:anywhere}
+.tags{max-width:1280px;margin:0 auto;padding:0 14px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tags[hidden]{display:none}
+.tags a.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:1.35;padding:3px 10px;border-radius:999px;text-decoration:none;border:1px solid #333;background:#1b1b1b;color:#ddd}
+.tags a.tag:hover{filter:brightness(1.2)}
+.tags a.tag.g{background:#1c253d;border-color:#314373;color:#b8ceff}
+.tags a.tag.m{background:#192e25;border-color:#2b5442;color:#b2e8ce}
+.tags a.tag.c{background:#262033;border-color:#42365c;color:#d6c6f5}
+.tags a.tag .k{font-size:10px;opacity:.75}
 .layout{max-width:1280px;margin:0 auto;padding:0 14px 24px;display:grid;grid-template-columns:1fr;gap:12px}
 @media(min-width:960px){.layout{grid-template-columns:minmax(0,1fr) 380px;align-items:start}.side{position:sticky;top:8px}}
 .stage-wrap{background:#000}
@@ -61,6 +69,7 @@ body.big .bigbar{display:flex}
   <a class="home" href="./">← 一覧</a>
   <h1 id="title">読み込み中…</h1>
 </div>
+<div class="tags" id="tags" hidden aria-label="動画のタグ"></div>
 
 <div class="layout">
   <main>
@@ -122,6 +131,28 @@ var scale=parseFloat(lsGet('yts_scale','1'));if(!(scale>=.6&&scale<=2.6))scale=1
 function ytUrl(t){return 'https://www.youtube.com/watch?v='+VID+(t?'&t='+Math.floor(t)+'s':'')}
 function fmt(t){t=Math.floor(t);var h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;
   return (h?h+':'+('0'+m).slice(-2):m)+':'+('0'+s).slice(-2)}
+
+/* ---------- タグ表示 ---------- */
+function renderTags(v){
+  var el=$('tags');
+  el.textContent='';
+  if(!v){el.hidden=true;return}
+  var frag=document.createDocumentFragment();
+  function addTag(cls,param,label,val){
+    if(!val)return;
+    var a=document.createElement('a');
+    a.className='tag '+cls;
+    a.href='./?'+param+'='+encodeURIComponent(val);
+    var k=document.createElement('span');k.className='k';k.textContent=label;
+    a.appendChild(k);
+    a.appendChild(document.createTextNode(val));
+    frag.appendChild(a);
+  }
+  (v.group||[]).forEach(function(g){addTag('g','group','グループ',g)});
+  (v.members||[]).forEach(function(m){addTag('m','member','メンバー',m)});
+  if(v.channel)addTag('c','channel','チャンネル',v.channel);
+  if(frag.childNodes.length){el.appendChild(frag);el.hidden=false}else{el.hidden=true}
+}
 
 /* ---------- SRT ---------- */
 function parseSrt(text){
@@ -274,14 +305,14 @@ window.onYouTubeIframeAPIReady=function(){
 };
 
 /* ---------- 起動 ---------- */
-function setTitle(t){$('title').textContent=t;document.title=t+' | 日本語字幕'}
+function setTitle(t){$('title').textContent=t;document.title=t+' | 日本語字幕ビューア'}
 function fetchText(url){return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()})}
 
 function init(){
   if(!ID_OK){
     setTitle('動画が指定されていません');
     $('notice').className='notice on';
-    $('notice').innerHTML='URLの形式は <code>watch.html?v=動画ID</code> です。<a href="./">一覧に戻る</a>';
+    $('notice').innerHTML='URLの形式は <code>watch?v=動画ID</code> です。<a href="./">一覧に戻る</a>';
     stage.style.display='none';$('bar').style.display='none';
     trEl.innerHTML='<div class="empty">—</div>';
     return;
@@ -290,12 +321,18 @@ function init(){
   setTitle(VID);
   syncToggles();applyFont();
 
-  /* タイトル: index.json → なければ oEmbed */
+  /* タイトル・タグ: index.json → なければ oEmbed */
   fetch('subtitles/index.json').then(function(r){return r.ok?r.json():null}).then(function(j){
     var v=j&&j.videos&&j.videos.filter(function(x){return x.id===VID})[0];
-    if(v&&v.title&&v.title!==VID){setTitle(v.title);return}
+    if(v){
+      renderTags(v);
+      if(v.title&&v.title!==VID){setTitle(v.title);return}
+    }
     return fetch('https://www.youtube.com/oembed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+VID)+'&format=json')
-      .then(function(r){return r.ok?r.json():null}).then(function(o){if(o&&o.title)setTitle(o.title)});
+      .then(function(r){return r.ok?r.json():null}).then(function(o){
+        if(o&&o.title)setTitle(o.title);
+        if(!v&&o&&o.author_name)renderTags({group:[],members:[],channel:o.author_name});
+      });
   }).catch(function(){});
 
   /* 字幕 */

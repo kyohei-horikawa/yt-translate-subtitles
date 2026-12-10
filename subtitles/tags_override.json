@@ -1,0 +1,15 @@
+{
+  "_comment": "動画IDごとの手動タグ上書き（自動判定より優先）。例: \"動画ID\": {\"group\": [\"fromis_9\"], \"members\": [\"ハヨン\"]}",
+  "YjWO7XnQGaM": {
+    "group": ["fromis_9"],
+    "members": ["ハヨン", "ジウォン", "ジホン"]
+  },
+  "u8RHKEpmYJw": {
+    "group": ["fromis_9"],
+    "members": ["ハヨン"]
+  },
+  "Iu-JvMXm3WM": {
+    "group": ["tripleS"],
+    "members": ["ジョンハヨン", "ジュビン"]
+  }
+}

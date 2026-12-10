@@ -3,55 +3,180 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>yt-translate subtitles | fromis_9 日本語字幕</title>
-<meta name="description" content="fromis_9関連のYouTube動画に日本語字幕をつけて観られます。インストール不要、リンクを開くだけ。">
+<title>日本語字幕ビューア</title>
+<meta name="description" content="YouTube動画に日本語字幕をつけて観られます。インストール不要、リンクを開くだけ。">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="yt-translate subtitles">
-<meta property="og:title" content="fromis_9 日本語字幕で観る">
+<meta property="og:site_name" content="日本語字幕ビューア">
+<meta property="og:title" content="日本語字幕ビューア">
 <meta property="og:description" content="YouTube動画に日本語字幕をつけて観られます。インストール不要、リンクを開くだけ。">
-<meta property="og:url" content="https://kyohei-horikawa.github.io/yt-translate-subtitles/">
+<meta property="og:url" content="https://yt-translate-subtitles.pages.dev/">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#111111">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#111;color:#eee;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",Meiryo,sans-serif;-webkit-text-size-adjust:100%}
 a{color:inherit;text-decoration:none}
-header{max-width:1200px;margin:0 auto;padding:18px 14px 6px}
+header{max-width:1200px;margin:0 auto;padding:18px 14px 8px}
 h1{font-size:20px;margin:0 0 6px}
-header p{margin:0 0 10px;color:#aaa;font-size:13px;line-height:1.6}
+header p{margin:0 0 12px;color:#aaa;font-size:13px;line-height:1.6}
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 input[type=search]{flex:1;min-width:200px;background:#1e1e1e;border:1px solid #444;color:#eee;border-radius:8px;padding:10px 12px;font-size:16px;font-family:inherit}
-.count{color:#888;font-size:13px}
-.grid{max-width:1200px;margin:0 auto;padding:10px 14px 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.count{color:#888;font-size:13px;white-space:nowrap}
+.clear-btn{background:#2a2a2a;border:1px solid #555;color:#ddd;border-radius:8px;padding:7px 11px;font-size:13px;font-family:inherit;cursor:pointer}
+.clear-btn:hover{border-color:#8ab4ff;color:#fff}
+.clear-btn[hidden]{display:none}
+.filters{max-width:1200px;margin:0 auto;padding:6px 14px 4px;display:flex;flex-direction:column;gap:8px}
+.fgroup{display:flex;align-items:flex-start;gap:8px}
+.flabel{flex:none;width:74px;padding-top:5px;color:#888;font-size:12px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+.chip{background:#1b1b1b;border:1px solid #333;color:#ddd;border-radius:999px;padding:4px 10px;font-size:12px;line-height:1.4;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;max-width:100%}
+.chip:hover{border-color:#5a7be0;color:#fff}
+.chip .n{color:#888;font-size:11px;font-variant-numeric:tabular-nums}
+.chip[aria-pressed=true]{background:#2d5bd3;border-color:#4f7af0;color:#fff}
+.chip[aria-pressed=true] .n{color:#dbe6ff}
+.chip.kind-group{border-color:#3a4a7a}
+.chip.kind-member{border-color:#3b5a4a}
+.chip.kind-channel{border-color:#444}
+.chip.kind-group[aria-pressed=true]{background:#2d5bd3;border-color:#4f7af0}
+.chip.kind-member[aria-pressed=true]{background:#256b4b;border-color:#3b966c}
+.chip.kind-channel[aria-pressed=true]{background:#55407a;border-color:#8064b3}
+.active-bar{max-width:1200px;margin:0 auto;padding:4px 14px 2px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:#aaa}
+.active-bar[hidden]{display:none}
+@media(max-width:600px){.fgroup{flex-direction:column;gap:4px}.flabel{width:auto;padding-top:0}}
+.grid{max-width:1200px;margin:0 auto;padding:10px 14px 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
 .card{background:#1b1b1b;border:1px solid #2b2b2b;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
 .card:hover{border-color:#5a7be0}
 .card img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#000;display:block}
-.card .b{padding:8px 10px 10px}
+.card .b{padding:8px 10px 10px;display:flex;flex-direction:column;gap:6px;flex:1}
 .card .t{font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.card .m{margin-top:6px;color:#888;font-size:12px}
+.card .ctags{display:flex;flex-wrap:wrap;gap:4px}
+.card .tag{font-size:11px;line-height:1.3;padding:2px 7px;border-radius:999px;background:#252525;color:#ccc;border:1px solid #333}
+.card .tag.g{background:#1c253d;border-color:#314373;color:#b8ceff}
+.card .tag.m{background:#192e25;border-color:#2b5442;color:#b2e8ce}
+.card .tag.c{background:#262033;border-color:#42365c;color:#d6c6f5}
+.card .m{margin-top:auto;color:#888;font-size:12px}
 .msg{max-width:1200px;margin:0 auto;padding:20px 14px;color:#aaa}
 footer{max-width:1200px;margin:0 auto;padding:0 14px 30px;color:#777;font-size:12px;line-height:1.6}
 </style>
 </head>
 <body>
 <header>
-  <h1>fromis_9 日本語字幕で観る</h1>
+  <h1>日本語字幕ビューア</h1>
   <p>動画を選ぶと、YouTubeのプレーヤーに日本語字幕が重なって表示されます。インストール不要で、スマホのブラウザでも観られます。</p>
   <div class="tools">
     <input type="search" id="q" placeholder="タイトルで絞り込み" aria-label="タイトルで絞り込み">
+    <button type="button" class="clear-btn" id="clearBtn" hidden>絞り込み解除</button>
     <span class="count" id="count"></span>
   </div>
 </header>
+<section class="filters" id="filters" aria-label="タグで絞り込み"></section>
 <div class="grid" id="grid"></div>
 <div class="msg" id="msg">読み込み中…</div>
 <footer>字幕は有志（個人）による非公式の日本語訳で、誤りを含む場合があります。動画はYouTube上のものを埋め込み再生します。</footer>
 <script>
 (function(){
-var grid=document.getElementById('grid'),msg=document.getElementById('msg'),count=document.getElementById('count'),qEl=document.getElementById('q');
+'use strict';
+var grid=document.getElementById('grid');
+var msg=document.getElementById('msg');
+var count=document.getElementById('count');
+var qEl=document.getElementById('q');
+var clearBtn=document.getElementById('clearBtn');
+var filtersEl=document.getElementById('filters');
+
 var all=[];
+var state={group:'',member:'',channel:'',q:''};
+
+function readUrl(){
+  var p=new URLSearchParams(location.search);
+  state.group=p.get('group')||'';
+  state.member=p.get('member')||'';
+  state.channel=p.get('channel')||'';
+  state.q=p.get('q')||'';
+  qEl.value=state.q;
+}
+
+function writeUrl(){
+  var p=new URLSearchParams();
+  if(state.group)p.set('group',state.group);
+  if(state.member)p.set('member',state.member);
+  if(state.channel)p.set('channel',state.channel);
+  if(state.q.trim())p.set('q',state.q.trim());
+  var qs=p.toString();
+  var next=location.pathname+(qs?'?'+qs:'');
+  if(next!==location.pathname+location.search){
+    try{history.replaceState(null,'',next)}catch(e){}
+  }
+}
+
+function matchVideo(v,skip){
+  var q=state.q.trim().toLowerCase();
+  if(skip!=='q'&&q&&v.title.toLowerCase().indexOf(q)<0)return false;
+  if(skip!=='group'&&state.group&&(v.group||[]).indexOf(state.group)<0)return false;
+  if(skip!=='member'&&state.member&&(v.members||[]).indexOf(state.member)<0)return false;
+  if(skip!=='channel'&&state.channel&&v.channel!==state.channel)return false;
+  return true;
+}
+
+function countTags(kind){
+  var map=Object.create(null);
+  var base=all.filter(function(v){return matchVideo(v,kind)});
+  base.forEach(function(v){
+    var vals=kind==='channel'?(v.channel?[v.channel]:[]):(kind==='group'?(v.group||[]):(v.members||[]));
+    vals.forEach(function(tag){
+      if(!tag)return;
+      map[tag]=(map[tag]||0)+1;
+    });
+  });
+  var active=state[kind];
+  if(active&&!(active in map))map[active]=0;
+  return Object.keys(map).map(function(k){return {name:k,count:map[k]}}).sort(function(a,b){
+    if(b.count!==a.count)return b.count-a.count;
+    return a.name.localeCompare(b.name,'ja');
+  });
+}
+
+function renderFilters(){
+  filtersEl.textContent='';
+  var defs=[
+    {kind:'group',label:'グループ'},
+    {kind:'member',label:'メンバー'},
+    {kind:'channel',label:'チャンネル'}
+  ];
+  var frag=document.createDocumentFragment();
+  defs.forEach(function(def){
+    var items=countTags(def.kind);
+    if(!items.length)return;
+    var row=document.createElement('div');row.className='fgroup';
+    var lab=document.createElement('div');lab.className='flabel';lab.textContent=def.label;
+    var chips=document.createElement('div');chips.className='chips';
+    items.forEach(function(it){
+      var btn=document.createElement('button');
+      btn.type='button';
+      btn.className='chip kind-'+def.kind;
+      var on=state[def.kind]===it.name;
+      btn.setAttribute('aria-pressed',on?'true':'false');
+      btn.dataset.kind=def.kind;
+      btn.dataset.value=it.name;
+      var txt=document.createTextNode(it.name);
+      var num=document.createElement('span');num.className='n';num.textContent=String(it.count);
+      btn.appendChild(txt);btn.appendChild(num);
+      btn.onclick=function(){
+        state[def.kind]=(state[def.kind]===it.name)?'':it.name;
+        writeUrl();
+        render();
+      };
+      chips.appendChild(btn);
+    });
+    row.appendChild(lab);row.appendChild(chips);frag.appendChild(row);
+  });
+  filtersEl.appendChild(frag);
+}
+
 function render(){
-  var q=qEl.value.trim().toLowerCase();
-  var list=all.filter(function(v){return !q||v.title.toLowerCase().indexOf(q)>=0});
+  var hasFilter=!!(state.group||state.member||state.channel||state.q.trim());
+  clearBtn.hidden=!hasFilter;
+  renderFilters();
+  var list=all.filter(function(v){return matchVideo(v,'')});
   grid.textContent='';
   var frag=document.createDocumentFragment();
   list.forEach(function(v){
@@ -59,18 +184,49 @@ function render(){
     var img=document.createElement('img');img.loading='lazy';img.alt='';img.src='https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg';
     var b=document.createElement('div');b.className='b';
     var t=document.createElement('div');t.className='t';t.textContent=v.title;
-    var m=document.createElement('div');m.className='m';m.textContent=v.added+' 追加 ・ '+v.cues+'行';
-    b.appendChild(t);b.appendChild(m);a.appendChild(img);a.appendChild(b);frag.appendChild(a);
+    b.appendChild(t);
+    var ctags=document.createElement('div');ctags.className='ctags';
+    (v.group||[]).forEach(function(g){
+      var s=document.createElement('span');s.className='tag g';s.textContent=g;ctags.appendChild(s);
+    });
+    (v.members||[]).forEach(function(m){
+      var s=document.createElement('span');s.className='tag m';s.textContent=m;ctags.appendChild(s);
+    });
+    if(v.channel){
+      var s=document.createElement('span');s.className='tag c';s.textContent=v.channel;ctags.appendChild(s);
+    }
+    if(ctags.childNodes.length)b.appendChild(ctags);
+    var meta=document.createElement('div');meta.className='m';meta.textContent=v.added+' 追加 ・ '+v.cues+'行';
+    b.appendChild(meta);
+    a.appendChild(img);a.appendChild(b);frag.appendChild(a);
   });
   grid.appendChild(frag);
   count.textContent=list.length+' / '+all.length+' 本';
   msg.style.display=list.length?'none':'block';
   if(!list.length)msg.textContent=all.length?'該当する動画がありません。':'まだ動画がありません。';
 }
+
+readUrl();
 fetch('subtitles/index.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
-  all=(j.videos||[]).slice();render();
+  all=(j.videos||[]).slice();
+  render();
 }).catch(function(){msg.textContent='一覧を読み込めませんでした。'});
-qEl.addEventListener('input',render);
+
+qEl.addEventListener('input',function(){
+  state.q=qEl.value;
+  writeUrl();
+  render();
+});
+clearBtn.addEventListener('click',function(){
+  state.group='';state.member='';state.channel='';state.q='';
+  qEl.value='';
+  writeUrl();
+  render();
+});
+window.addEventListener('popstate',function(){
+  readUrl();
+  render();
+});
 })();
 </script>
 </body>

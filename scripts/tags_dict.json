@@ -1,0 +1,237 @@
+{
+  "_comment": "タグ推定用の別名辞書。表示・出力は日本語名(name)で統一します。groups: グループ名と別名。members: 日本語表示名(name)、韓国語名(ko)、所属グループ(group)、別名(aliases)。channel_group: チャンネル名そのものがグループの公式チャンネルである場合の対応。ignore_phrases: メンバー名と紛らわしい一般語（先に除去してから照合）。description_channels_excluded: 説明文を照合に使わないチャンネル。",
+  "groups": [
+    {
+      "name": "fromis_9",
+      "aliases": [
+        "fromis_9",
+        "fromis9",
+        "fromis 9",
+        "프로미스나인",
+        "プロミスナイン",
+        "프나",
+        "프나상사",
+        "프롬이"
+      ]
+    },
+    {
+      "name": "tripleS",
+      "aliases": [
+        "tripleS",
+        "트리플에스",
+        "トリプルエス"
+      ]
+    },
+    {
+      "name": "(G)I-DLE",
+      "aliases": [
+        "(G)I-DLE",
+        "GIDLE",
+        "(여자)아이들",
+        "여자아이들",
+        "아이들 미연",
+        "アイドゥル"
+      ]
+    },
+    {
+      "name": "ATEEZ",
+      "aliases": [
+        "ATEEZ",
+        "에이티즈",
+        "エイティーズ"
+      ]
+    }
+  ],
+  "channel_group": {
+    "스프 : 스튜디오 프로미스나인": "fromis_9",
+    "fromis_9": "fromis_9"
+  },
+  "members": [
+    {
+      "name": "ハヨン",
+      "ko": "송하영",
+      "group": "fromis_9",
+      "aliases": [
+        "송하영",
+        "하영",
+        "하냥",
+        "하냥카세",
+        "Song Hayoung",
+        "Hayoung",
+        "ソン・ハヨン",
+        "ソンハヨン",
+        "ハヨン"
+      ]
+    },
+    {
+      "name": "ジウォン",
+      "ko": "박지원",
+      "group": "fromis_9",
+      "aliases": [
+        "박지원",
+        "지원",
+        "젼",
+        "젼메추",
+        "젼자두뇌",
+        "Park Jiwon",
+        "Jiwon",
+        "パク・ジウォン",
+        "パクジウォン",
+        "ジウォン"
+      ]
+    },
+    {
+      "name": "チェヨン",
+      "ko": "이채영",
+      "group": "fromis_9",
+      "aliases": [
+        "이채영",
+        "채영",
+        "챙이",
+        "챙그랑",
+        "Lee Chaeyoung",
+        "Chaeyoung",
+        "イ・チェヨン",
+        "イチェヨン",
+        "チェヨン"
+      ]
+    },
+    {
+      "name": "ナギョン",
+      "ko": "이나경",
+      "group": "fromis_9",
+      "aliases": [
+        "이나경",
+        "나경",
+        "나꼬",
+        "꼬🐻",
+        "게임할꼬",
+        "Lee Nagyung",
+        "Nagyung",
+        "イ・ナギョン",
+        "イナギョン",
+        "ナギョン"
+      ]
+    },
+    {
+      "name": "ジホン",
+      "ko": "백지헌",
+      "group": "fromis_9",
+      "aliases": [
+        "백지헌",
+        "지헌",
+        "Baek Jiheon",
+        "Jiheon",
+        "ペク・ジホン",
+        "ペクジホン",
+        "ジホン"
+      ]
+    },
+    {
+      "name": "セロム",
+      "ko": "이새롬",
+      "group": "fromis_9",
+      "aliases": [
+        "이새롬",
+        "새롬",
+        "Lee Saerom",
+        "Saerom",
+        "イ・セロム",
+        "イセロム",
+        "セロム"
+      ]
+    },
+    {
+      "name": "ジソン",
+      "ko": "노지선",
+      "group": "fromis_9",
+      "aliases": [
+        "노지선",
+        "지선",
+        "Roh Jisun",
+        "Jisun",
+        "ノ・ジソン",
+        "ノジソン",
+        "ジソン"
+      ]
+    },
+    {
+      "name": "ソヨン",
+      "ko": "이서연",
+      "group": "fromis_9",
+      "aliases": [
+        "이서연",
+        "Lee Seoyeon",
+        "Seoyeon",
+        "イ・ソヨン",
+        "イソヨン"
+      ]
+    },
+    {
+      "name": "ジョンハヨン",
+      "ko": "정하연",
+      "group": "tripleS",
+      "aliases": [
+        "정하연",
+        "Jeong Hayeon",
+        "Jung Hayeon",
+        "Jung Ha-yeon",
+        "Hayeon",
+        "チョン・ハヨン",
+        "チョンハヨン",
+        "ジョンハヨン"
+      ]
+    },
+    {
+      "name": "ジュビン",
+      "ko": "주빈",
+      "group": "tripleS",
+      "aliases": [
+        "주빈",
+        "Joobin",
+        "ジュビン"
+      ]
+    },
+    {
+      "name": "ミヨン",
+      "ko": "조미연",
+      "group": "(G)I-DLE",
+      "aliases": [
+        "조미연",
+        "아이들 미연",
+        "MIYEON",
+        "チョ・ミヨン",
+        "ミヨン"
+      ]
+    },
+    {
+      "name": "ウヨン",
+      "ko": "우영",
+      "group": "ATEEZ",
+      "aliases": [
+        "에이티즈 우영",
+        "ATEEZ WOOYOUNG",
+        "정우영",
+        "ATEEZ ウヨン"
+      ]
+    }
+  ],
+  "ignore_phrases": [
+    "지원사격",
+    "지원 사격",
+    "지원금",
+    "지원자",
+    "지원서",
+    "제작지원",
+    "제작 지원",
+    "협찬지원",
+    "협찬 지원",
+    "고객지원",
+    "고객 지원",
+    "지원하다",
+    "지원해",
+    "지원받",
+    "이채연"
+  ],
+  "description_channels_excluded": []
+}
