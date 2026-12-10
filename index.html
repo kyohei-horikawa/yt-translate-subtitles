@@ -114,6 +114,7 @@ var state={group:'',member:'',channel:'',q:''};
 function readUrl(){
   var p=new URLSearchParams(location.search);
   state.group=p.get('group')||'';
+  if(state.group==='(G)I-DLE')state.group='i-dle';
   state.member=p.get('member')||'';
   state.channel=p.get('channel')||'';
   state.q=p.get('q')||'';
