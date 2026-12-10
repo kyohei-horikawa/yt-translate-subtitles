@@ -49,7 +49,7 @@ def load_json(path, default):
 
 _cfg = load_json(CONFIG, {})
 BASE_URL = str(_cfg.get("base_url", "")).rstrip("/")
-SITE_NAME = _cfg.get("site_name", "日本語字幕ビューア")
+SITE_NAME = _cfg.get("site_name", "yt-translate")
 WATCH_PATH = str(_cfg.get("watch_path", "watch.html")).lstrip("/")
 OG_IMAGE_TEMPLATE = _cfg.get("og_image_template", "https://i.ytimg.com/vi/{id}/hqdefault.jpg")
 

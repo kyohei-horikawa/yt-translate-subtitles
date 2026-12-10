@@ -1,7 +1,7 @@
 {
   "_comment": "公開URLの基点（末尾スラッシュなし）とサイト設定。OGP(og:url / og:image / canonical) や共有用ページ v/<id>/ の転送先など、公開URLに関わる箇所はすべてここを参照します。URLを変更したらこのファイルを書き換えて python3 scripts/build_index.py を実行してください。",
   "base_url": "https://yt-translate-subtitles.pages.dev",
-  "site_name": "日本語字幕ビューア",
+  "site_name": "yt-translate",
   "watch_path": "watch.html",
   "og_image_template": "https://i.ytimg.com/vi/{id}/hqdefault.jpg"
 }

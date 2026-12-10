@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>日本語字幕ビューア</title>
+<title>yt-translate</title>
 <meta name="description" content="YouTube動画を、日本語字幕つきでインストール不要で観られるページ。">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="日本語字幕ビューア">
-<meta property="og:title" content="日本語字幕ビューア">
+<meta property="og:site_name" content="yt-translate">
+<meta property="og:title" content="yt-translate">
 <meta property="og:description" content="YouTube動画を日本語字幕つきで観られます。インストール不要です。">
 <meta property="og:url" content="https://yt-translate-subtitles.pages.dev/watch.html">
 <meta name="twitter:card" content="summary">
@@ -477,7 +477,7 @@ window.onYouTubeIframeAPIReady=function(){createPlayer(START||0)};
 /* ---------- 起動 ---------- */
 function setTitle(t){
   $('title').textContent=t;
-  document.title=t+' | 日本語字幕ビューア';
+  document.title=t+' | yt-translate';
   if(ID_OK)$('xShare').href=xIntentUrl(t);
 }
 function fetchText(url){return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()})}
