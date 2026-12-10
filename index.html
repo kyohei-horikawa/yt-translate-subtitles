@@ -29,6 +29,8 @@ input[type=search]{flex:1;min-width:200px;background:#1e1e1e;border:1px solid #4
 .clear-btn{background:#2a2a2a;border:1px solid #555;color:#ddd;border-radius:8px;padding:7px 11px;font-size:13px;font-family:inherit;cursor:pointer}
 .clear-btn:hover{border-color:#8ab4ff;color:#fff}
 .clear-btn[hidden]{display:none}
+.filter-panel{max-width:1200px;margin:0 auto}
+.filter-panel>summary{display:none}
 .filters{max-width:1200px;margin:0 auto;padding:6px 14px 4px;display:flex;flex-direction:column;gap:8px}
 .fgroup{display:flex;align-items:flex-start;gap:8px}
 .flabel{flex:none;width:74px;padding-top:5px;color:#888;font-size:12px;font-weight:600}
@@ -46,7 +48,14 @@ input[type=search]{flex:1;min-width:200px;background:#1e1e1e;border:1px solid #4
 .chip.kind-channel[aria-pressed=true]{background:#55407a;border-color:#8064b3}
 .active-bar{max-width:1200px;margin:0 auto;padding:4px 14px 2px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:#aaa}
 .active-bar[hidden]{display:none}
-@media(max-width:600px){.fgroup{flex-direction:column;gap:4px}.flabel{width:auto;padding-top:0}}
+@media(max-width:600px){
+  .filter-panel>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 14px;padding:10px 0;min-height:44px;font-size:13px;color:#bbb;cursor:pointer;list-style:none}
+  .filter-panel>summary::-webkit-details-marker{display:none}
+  .filter-panel>summary::after{content:'＋';color:#8ab4ff}
+  .filter-panel[open]>summary::after{content:'−'}
+  .filter-panel>summary:focus-visible{outline:2px solid #8ab4ff;outline-offset:2px}
+  .fgroup{flex-direction:column;gap:4px}.flabel{width:auto;padding-top:0}
+}
 .grid{max-width:1200px;margin:0 auto;padding:10px 14px 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
 .card{background:#1b1b1b;border:1px solid #2b2b2b;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
 .card:hover{border-color:#5a7be0}
@@ -76,7 +85,10 @@ footer{max-width:1200px;margin:0 auto;padding:0 14px 30px;color:#777;font-size:1
     <span class="count" id="count"></span>
   </div>
 </header>
-<section class="filters" id="filters" aria-label="タグで絞り込み"></section>
+<details class="filter-panel" id="filterPanel">
+  <summary><span id="filterLabel">タグで絞り込み</span></summary>
+  <section class="filters" id="filters" aria-label="タグで絞り込み"></section>
+</details>
 <div class="grid" id="grid"></div>
 <div class="msg" id="msg">読み込み中…</div>
 <footer>字幕は有志（個人）による非公式の日本語訳で、誤りを含む場合があります。動画はYouTube上のものを埋め込み再生します。</footer>
@@ -89,6 +101,12 @@ var count=document.getElementById('count');
 var qEl=document.getElementById('q');
 var clearBtn=document.getElementById('clearBtn');
 var filtersEl=document.getElementById('filters');
+var filterPanel=document.getElementById('filterPanel');
+var filterLabel=document.getElementById('filterLabel');
+var mobileLayout=window.matchMedia('(max-width:600px)');
+function syncFilterPanel(){filterPanel.open=!mobileLayout.matches}
+syncFilterPanel();
+mobileLayout.addEventListener('change',syncFilterPanel);
 
 var all=[];
 var state={group:'',member:'',channel:'',q:''};
@@ -182,6 +200,8 @@ function renderFilters(){
 function render(){
   var hasFilter=!!(state.group||state.member||state.channel||state.q.trim());
   clearBtn.hidden=!hasFilter;
+  var selectedTags=[state.group,state.member,state.channel].filter(Boolean).length;
+  filterLabel.textContent='タグで絞り込み'+(selectedTags?'（'+selectedTags+'件選択中）':'');
   renderFilters();
   var list=all.filter(function(v){return matchVideo(v,'')});
   grid.textContent='';
