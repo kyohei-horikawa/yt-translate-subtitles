@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>日本語字幕で観る | yt-translate subtitles</title>
+<meta name="description" content="fromis_9関連のYouTube動画を、日本語字幕つきでインストール不要で観られるページ。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="yt-translate subtitles">
+<meta property="og:title" content="日本語字幕で観る | yt-translate subtitles">
+<meta property="og:description" content="YouTube動画を日本語字幕つきで観られます。拡張機能は不要です。">
+<meta property="og:url" content="https://kyohei-horikawa.github.io/yt-translate-subtitles/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#111111">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#111;color:#eee;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",Meiryo,sans-serif;-webkit-text-size-adjust:100%}
+a{color:#8ab4ff}
+.top{display:flex;gap:12px;align-items:center;padding:10px 14px;max-width:1280px;margin:0 auto}
+.top a.home{white-space:nowrap;text-decoration:none;font-size:14px}
+h1{font-size:16px;line-height:1.4;margin:0;font-weight:600;flex:1;min-width:0;overflow-wrap:anywhere}
+.layout{max-width:1280px;margin:0 auto;padding:0 14px 24px;display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:960px){.layout{grid-template-columns:minmax(0,1fr) 380px;align-items:start}.side{position:sticky;top:8px}}
+.stage-wrap{background:#000}
+.stage{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+.stage .yt,.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.overlay{position:absolute;left:0;right:0;bottom:14%;display:flex;justify-content:center;padding:0 3%;pointer-events:none;z-index:5}
+.overlay span{display:none;background:rgba(0,0,0,.72);color:#fff;padding:.18em .6em;border-radius:.25em;text-align:center;white-space:pre-line;line-height:1.35;font-weight:600;max-width:100%;text-shadow:0 0 2px #000;font-size:var(--fs,18px)}
+.overlay span.on{display:inline-block}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0}
+.bar button,.bar a.btn{background:#2a2a2a;color:#eee;border:1px solid #444;border-radius:8px;padding:8px 12px;font-size:14px;font-family:inherit;text-decoration:none;cursor:pointer;min-height:40px;display:inline-flex;align-items:center}
+.bar button[aria-pressed=true]{background:#2d5bd3;border-color:#2d5bd3}
+.bar button:active{background:#444}
+.bar .sp{flex:1}
+.notice{display:none;background:#3a2a10;border:1px solid #8a6a20;color:#ffd98a;padding:10px 12px;border-radius:8px;margin:8px 0;font-size:14px;line-height:1.5}
+.notice.on{display:block}
+.side h2{font-size:14px;margin:0 0 6px;color:#aaa;font-weight:600}
+#tr{height:min(70vh,560px);overflow-y:auto;background:#181818;border:1px solid #2c2c2c;border-radius:8px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+@media(max-width:959px){#tr{height:45vh;min-height:240px}}
+.row{display:flex;gap:10px;padding:8px 10px;border-bottom:1px solid #242424;cursor:pointer;line-height:1.5;font-size:14px}
+.row:hover{background:#202020}
+.row.cur{background:#223055}
+.row .t{flex:none;width:3.9em;font-variant-numeric:tabular-nums;color:#8ab4ff;text-decoration:none;font-size:12px;padding-top:2px}
+.row .x{white-space:pre-line;overflow-wrap:anywhere}
+.empty{padding:16px;color:#aaa;font-size:14px}
+footer{max-width:1280px;margin:0 auto;padding:0 14px 28px;color:#888;font-size:12px;line-height:1.6}
+
+/* 大きく表示（ページ内フルビューポート。iPhoneのネイティブ全画面は字幕が消えるため） */
+body.big{overflow:hidden}
+body.big .stage-wrap{position:fixed;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center}
+body.big .stage{width:min(100vw,calc(100vh * 16 / 9));width:min(100vw,calc(100dvh * 16 / 9));overflow:visible}
+body.big .overlay{bottom:8%}
+@media(orientation:portrait){body.big .overlay{bottom:auto;top:100%;margin-top:14px}}
+.bigbar{display:none;position:fixed;z-index:101;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));gap:8px}
+body.big .bigbar{display:flex}
+.bigbar button{background:rgba(0,0,0,.6);color:#fff;border:1px solid #666;border-radius:8px;padding:8px 12px;font-size:14px;min-height:40px;font-family:inherit}
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="home" href="./">← 一覧</a>
+  <h1 id="title">読み込み中…</h1>
+</div>
+
+<div class="layout">
+  <main>
+    <div class="stage-wrap" id="wrap">
+      <div class="stage" id="stage">
+        <div class="yt" id="yt"></div>
+        <div class="overlay" id="overlay" aria-live="off"><span id="cue"></span></div>
+      </div>
+    </div>
+    <div class="bigbar">
+      <button id="bigMinus" type="button" aria-label="文字を小さく">A−</button>
+      <button id="bigPlus" type="button" aria-label="文字を大きく">A＋</button>
+      <button id="bigSub" type="button" aria-pressed="true">字幕</button>
+      <button id="bigClose" type="button">✕ 閉じる</button>
+    </div>
+    <div class="notice" id="notice"></div>
+    <div class="bar" id="bar">
+      <button id="subToggle" type="button" aria-pressed="true">字幕 ON</button>
+      <button id="fsMinus" type="button" aria-label="文字を小さく">A−</button>
+      <button id="fsPlus" type="button" aria-label="文字を大きく">A＋</button>
+      <button id="bigBtn" type="button">大きく表示</button>
+      <button id="fsBtn" type="button" hidden>全画面</button>
+      <span class="sp"></span>
+      <a class="btn" id="ytLink" href="https://www.youtube.com/" target="_blank" rel="noopener">YouTubeで開く</a>
+    </div>
+  </main>
+  <aside class="side">
+    <h2 id="trHead">字幕テキスト（クリックでその位置へ）</h2>
+    <div id="tr"><div class="empty">字幕を読み込み中…</div></div>
+  </aside>
+</div>
+<footer>
+  字幕は有志（個人）による非公式の日本語訳で、誤りを含む場合があります。動画は YouTube の埋め込みプレーヤーで再生され、再生数は元動画に加算されます。<br>
+  iPhone で字幕を大きく見たいときは「大きく表示」を使ってください（YouTube標準の全画面にすると字幕は表示されません）。
+</footer>
+
+<script>
+(function(){
+'use strict';
+var q=new URLSearchParams(location.search);
+var VID=q.get('v')||'';
+var $=function(id){return document.getElementById(id)};
+var ID_OK=/^[A-Za-z0-9_-]{11}$/.test(VID);
+
+function parseT(s){
+  if(!s)return 0;
+  if(/^\d+(\.\d+)?$/.test(s))return Math.floor(parseFloat(s));
+  var m=/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/.exec(s);
+  return m?((+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0)):0;
+}
+var START=parseT(q.get('t'));
+
+/* ---------- 設定 ---------- */
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+var subOn=lsGet('yts_sub_on','1')!=='0';
+var scale=parseFloat(lsGet('yts_scale','1'));if(!(scale>=.6&&scale<=2.6))scale=1;
+
+function ytUrl(t){return 'https://www.youtube.com/watch?v='+VID+(t?'&t='+Math.floor(t)+'s':'')}
+function fmt(t){t=Math.floor(t);var h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;
+  return (h?h+':'+('0'+m).slice(-2):m)+':'+('0'+s).slice(-2)}
+
+/* ---------- SRT ---------- */
+function parseSrt(text){
+  text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+  var out=[],blocks=text.split(/\n{2,}/);
+  var re=/(\d+):(\d+):(\d+)[,.](\d+)\s*-->\s*(\d+):(\d+):(\d+)[,.](\d+)/;
+  blocks.forEach(function(b){
+    var lines=b.split('\n'),i=0,m=null;
+    for(;i<lines.length;i++){m=re.exec(lines[i]);if(m)break}
+    if(!m)return;
+    var f=function(h,mi,s,ms){return (+h)*3600+(+mi)*60+(+s)+parseInt((ms+'00').slice(0,3),10)/1000};
+    var txt=lines.slice(i+1).join('\n').replace(/<[^>]+>/g,'').replace(/\{\\[^}]*\}/g,'').trim();
+    if(!txt)return;
+    out.push({s:f(m[1],m[2],m[3],m[4]),e:f(m[5],m[6],m[7],m[8]),t:txt});
+  });
+  out.sort(function(a,b){return a.s-b.s});
+  return out;
+}
+
+var cues=[],curIdx=-1,player=null,playerOk=false,fallback=false;
+
+function findCue(t){ /* 開始<=t<終了 のうち最後のもの。二分探索 */
+  var lo=0,hi=cues.length-1,r=-1;
+  while(lo<=hi){var mid=(lo+hi)>>1;if(cues[mid].s<=t){r=mid;lo=mid+1}else hi=mid-1}
+  /* 直前の字幕が重なっている場合も考慮して数件さかのぼる */
+  for(var k=r;k>=0&&k>r-3;k--){if(t<cues[k].e)return k}
+  return -1;
+}
+
+/* ---------- 画面 ---------- */
+var cueEl=$('cue'),stage=$('stage'),trEl=$('tr');
+function applyFont(){
+  var w=stage.clientWidth||320;
+  var base=w*0.04; /* 画面幅の4% */
+  cueEl.parentNode.style.setProperty('--fs',Math.max(11,base*scale)+'px');
+}
+function syncToggles(){
+  $('subToggle').textContent=subOn?'字幕 ON':'字幕 OFF';
+  $('subToggle').setAttribute('aria-pressed',subOn);
+  $('bigSub').setAttribute('aria-pressed',subOn);
+  $('bigSub').textContent=subOn?'字幕 ON':'字幕 OFF';
+  showCue();
+}
+function showCue(){
+  var c=curIdx>=0?cues[curIdx]:null;
+  if(subOn&&c){cueEl.textContent=c.t;cueEl.className='on'}else{cueEl.textContent='';cueEl.className=''}
+}
+function setSub(v){subOn=v;lsSet('yts_sub_on',v?'1':'0');syncToggles()}
+function setScale(d){scale=Math.min(2.6,Math.max(.6,Math.round((scale+d)*10)/10));lsSet('yts_scale',String(scale));applyFont()}
+$('subToggle').onclick=function(){setSub(!subOn)};
+$('bigSub').onclick=function(){setSub(!subOn)};
+$('fsMinus').onclick=$('bigMinus').onclick=function(){setScale(-.1)};
+$('fsPlus').onclick=$('bigPlus').onclick=function(){setScale(.1)};
+window.addEventListener('resize',applyFont);
+if(window.ResizeObserver)new ResizeObserver(applyFont).observe(stage);
+
+/* 大きく表示 */
+function setBig(on){document.body.classList.toggle('big',on);setTimeout(applyFont,50);if(on)window.scrollTo(0,0)}
+$('bigBtn').onclick=function(){setBig(true)};
+$('bigClose').onclick=function(){setBig(false)};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')setBig(false)});
+/* 端末ネイティブの全画面（デスクトップ/Android/iPad。字幕ごと全画面化） */
+var wrap=$('wrap');
+var fsReq=wrap.requestFullscreen||wrap.webkitRequestFullscreen;
+if(fsReq&&(document.fullscreenEnabled||document.webkitFullscreenEnabled)){
+  $('fsBtn').hidden=false;
+  $('fsBtn').onclick=function(){
+    var el=document.fullscreenElement||document.webkitFullscreenElement;
+    if(el){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
+    else{fsReq.call(wrap)}
+  };
+  var onFs=function(){setTimeout(applyFont,80)};
+  document.addEventListener('fullscreenchange',onFs);document.addEventListener('webkitfullscreenchange',onFs);
+}
+
+/* ---------- 字幕リスト ---------- */
+var rows=[];
+function renderList(){
+  trEl.textContent='';rows=[];
+  if(!cues.length){var d=document.createElement('div');d.className='empty';d.textContent='この動画の字幕が見つかりませんでした。';trEl.appendChild(d);return}
+  var frag=document.createDocumentFragment();
+  cues.forEach(function(c,i){
+    var r=document.createElement('div');r.className='row';
+    var a=document.createElement('a');a.className='t';a.href=ytUrl(c.s);a.target='_blank';a.rel='noopener';a.textContent=fmt(c.s);
+    var x=document.createElement('div');x.className='x';x.textContent=c.t;
+    r.appendChild(a);r.appendChild(x);
+    r.onclick=function(ev){
+      if(fallback)return; /* フォールバック時はタイムスタンプのリンクのみ有効 */
+      if(ev.target===a)ev.preventDefault();
+      seek(c.s);
+    };
+    a.onclick=function(ev){if(!fallback)ev.preventDefault()};
+    frag.appendChild(r);rows.push(r);
+  });
+  trEl.appendChild(frag);
+}
+var userScrollUntil=0;
+['wheel','touchmove','mousedown'].forEach(function(n){trEl.addEventListener(n,function(){userScrollUntil=Date.now()+4000},{passive:true})});
+function highlight(){
+  rows.forEach(function(r,i){r.classList.toggle('cur',i===curIdx)});
+  if(curIdx>=0&&rows[curIdx]&&Date.now()>userScrollUntil){
+    var r=rows[curIdx];
+    var top=r.offsetTop-trEl.offsetTop-(trEl.clientHeight-r.offsetHeight)/2;
+    trEl.scrollTop=Math.max(0,top);
+  }
+}
+function seek(t){
+  if(player&&playerOk){player.seekTo(t,true);try{player.playVideo()}catch(e){}}
+}
+
+/* ---------- 同期ループ ---------- */
+var lastT=-1;
+function tick(){
+  if(!player||!playerOk||!cues.length)return;
+  var t;try{t=player.getCurrentTime()}catch(e){return}
+  if(typeof t!=='number'||isNaN(t))return;
+  /* 字幕の遅れ補正はなし。YouTubeの getCurrentTime は約0.1秒単位 */
+  var i=findCue(t);
+  if(i!==curIdx){curIdx=i;showCue();highlight()}
+  lastT=t;
+}
+setInterval(tick,120);
+
+/* ---------- プレーヤー ---------- */
+var ERR={2:'動画IDが正しくありません。',5:'この環境ではHTML5プレーヤーで再生できません。',
+  100:'動画が見つかりません（削除または非公開）。',101:'この動画は投稿者により埋め込み再生が禁止されています。',
+  150:'この動画は投稿者により埋め込み再生が禁止されています。',153:'埋め込み再生を開始できませんでした（リファラ情報が必要です）。'};
+function showFallback(code){
+  fallback=true;
+  var n=$('notice');
+  n.className='notice on';
+  n.innerHTML='';
+  n.appendChild(document.createTextNode((ERR[code]||'動画を読み込めませんでした。')+'このページでは再生できないため、YouTubeで開いてください。下の字幕テキストの時刻をタップするとYouTubeのその位置が開きます。'));
+  $('yt').style.display='none';
+  stage.style.display='none';
+  ['subToggle','fsMinus','fsPlus','bigBtn','fsBtn'].forEach(function(id){$(id).style.display='none'});
+  $('trHead').textContent='字幕テキスト（時刻をタップするとYouTubeで開きます）';
+  setBig(false);
+}
+window.onYouTubeIframeAPIReady=function(){
+  player=new YT.Player('yt',{
+    videoId:VID,
+    playerVars:{playsinline:1,rel:0,fs:0,iv_load_policy:3,cc_load_policy:0,modestbranding:1,start:START||0,origin:location.origin},
+    events:{
+      onReady:function(){playerOk=true;applyFont()},
+      onError:function(e){showFallback(e.data)},
+      onStateChange:function(){tick()}
+    }
+  });
+};
+
+/* ---------- 起動 ---------- */
+function setTitle(t){$('title').textContent=t;document.title=t+' | 日本語字幕'}
+function fetchText(url){return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()})}
+
+function init(){
+  if(!ID_OK){
+    setTitle('動画が指定されていません');
+    $('notice').className='notice on';
+    $('notice').innerHTML='URLの形式は <code>watch.html?v=動画ID</code> です。<a href="./">一覧に戻る</a>';
+    stage.style.display='none';$('bar').style.display='none';
+    trEl.innerHTML='<div class="empty">—</div>';
+    return;
+  }
+  $('ytLink').href=ytUrl(START);
+  setTitle(VID);
+  syncToggles();applyFont();
+
+  /* タイトル: index.json → なければ oEmbed */
+  fetch('subtitles/index.json').then(function(r){return r.ok?r.json():null}).then(function(j){
+    var v=j&&j.videos&&j.videos.filter(function(x){return x.id===VID})[0];
+    if(v&&v.title&&v.title!==VID){setTitle(v.title);return}
+    return fetch('https://www.youtube.com/oembed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+VID)+'&format=json')
+      .then(function(r){return r.ok?r.json():null}).then(function(o){if(o&&o.title)setTitle(o.title)});
+  }).catch(function(){});
+
+  /* 字幕 */
+  fetchText('subtitles/'+VID+'/audio_ja.srt').catch(function(){return fetchText('subtitles/'+VID+'/'+VID+'_ja.srt')})
+    .then(function(t){cues=parseSrt(t);renderList();tick()})
+    .catch(function(){cues=[];renderList();$('notice').className='notice on';$('notice').textContent='この動画の日本語字幕はまだ公開されていません。'});
+
+  /* YouTube IFrame API（YouTube以外の外部読み込みなし） */
+  var s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';
+  s.onerror=function(){showFallback(0)};
+  document.head.appendChild(s);
+}
+init();
+})();
+</script>
+</body>
+</html>
