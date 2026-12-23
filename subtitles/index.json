@@ -1,7 +1,20 @@
 {
- "updated": "2026-12-22",
+ "updated": "2026-12-23",
  "site_name": "yt-translate",
  "videos": [
+  {
+   "id": "vvDUBDtU7wk",
+   "title": "포르투, 겨울.mp4",
+   "added": "2026-12-23",
+   "cues": 124,
+   "group": [
+    "fromis_9"
+   ],
+   "channel": "백지헌",
+   "members": [
+    "백지헌"
+   ]
+  },
   {
    "id": "dS6Qif1VMqI",
    "title": "[ENG] 발리까지 가서 이러고 놀 줄은 우리도 몰랐죠 | 지원 오늘 뭐함? EP.6",
