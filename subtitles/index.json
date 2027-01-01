@@ -1,7 +1,20 @@
 {
- "updated": "2027-01-01",
+ "updated": "2027-01-02",
  "site_name": "yt-translate",
  "videos": [
+  {
+   "id": "6g4m3SBBino",
+   "title": "엄마랑 언니랑 나랑 발리에서 생긴 일 EP.1",
+   "added": "2027-01-02",
+   "cues": 218,
+   "group": [
+    "fromis_9"
+   ],
+   "channel": "송하영",
+   "members": [
+    "송하영"
+   ]
+  },
   {
    "id": "qgaeXKsHNOU",
    "title": "스물넷",
